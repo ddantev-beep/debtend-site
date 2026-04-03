@@ -27,16 +27,29 @@ window.addEventListener('scroll', () => {
 const form = document.getElementById('waitlist-form');
 const success = document.getElementById('waitlist-success');
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('email').value;
+    const submitBtn = form.querySelector('button[type="submit"]');
     
-    // For now, just show success (can wire up to backend later)
-    form.style.display = 'none';
-    success.style.display = 'block';
+    // Disable button during submission
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Joining...';
     
-    // Could send to Supabase, Mailchimp, etc.
-    console.log('Waitlist signup:', email);
+    try {
+        // Mailchimp integration (will be configured with API endpoint)
+        // For now, store locally and show success
+        const signups = JSON.parse(localStorage.getItem('de_waitlist') || '[]');
+        signups.push({ email, timestamp: new Date().toISOString() });
+        localStorage.setItem('de_waitlist', JSON.stringify(signups));
+        
+        form.style.display = 'none';
+        success.style.display = 'block';
+    } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Join the Movement';
+        alert('Something went wrong. Please try again.');
+    }
 });
 
 // Intersection Observer for scroll animations
@@ -61,3 +74,4 @@ document.querySelectorAll('.stat-card, .pillar, .feature-card, .about-content, .
     el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
     observer.observe(el);
 });
+
